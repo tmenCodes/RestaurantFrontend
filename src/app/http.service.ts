@@ -106,25 +106,6 @@ export class HttpService {
     return this.Http.get<boolean>(urlconcant);
   }
 
-  AddUserInformation(body: any) {
-    let urlconcat =
-      this.url + '' + 'api/UserInformation/AddPaymentMethod';
-    console.log('from inside the obsevable');
-
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json', // Or 'text/plain' if sending plain text
-    });
-    console.log(body.value);
-
-    this.Http.post<any>(urlconcat, body.value, {
-      headers: headers,
-      withCredentials: true,
-    }).subscribe({
-      next: (data) => this.router.navigate(['saved']),
-      error: (error) => console.log(error),
-    });
-  }
-
   Login(body: Object): Observable<any> {
     let urlconcat = this.url + '' + 'api/Login/Login';
 
@@ -175,33 +156,6 @@ export class HttpService {
     return this.Http.post(urlconcat, null, {
       headers: headers,
       responseType: 'text',
-      withCredentials: true,
-    });
-  }
-
-  public GetUserPaymentInformation(): Observable<any> {
-    let urlconcat =
-      this.url + '' + 'api/UserInformation/GetPaymentMethod';
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json', // Or 'text/plain' if sending plain text
-    });
-
-    return this.Http.get(urlconcat, {
-      headers: headers,
-      withCredentials: true,
-    });
-  }
-
-  public UpdateUserPaymentInformation(body: any) {
-    let urlconcat =
-      this.url + '' + 'api/UserInformation/UpdatePaymentMethod';
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      // Or 'text/plain' if sending plain text
-    });
-
-    return this.Http.put(urlconcat, body, {
-      headers: headers,
       withCredentials: true,
     });
   }

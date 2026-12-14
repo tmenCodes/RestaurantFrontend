@@ -49,6 +49,27 @@
   font-family: var(--font-secondary, "Inter", sans-serif);
 }
 
+/* ===== Notices ===== */
+.login-success {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  text-align: left;
+  color: var(--login-ink);
+  background: #fbf5e8;
+  border: 1px solid var(--login-accent);
+  border-radius: 10px;
+}
+
+.login-success .bi {
+  flex-shrink: 0;
+  font-size: 1.1rem;
+  color: #8a6420;
+}
+
 /* ===== Errors ===== */
 .login-error {
   margin-bottom: 18px;

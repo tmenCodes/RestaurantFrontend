@@ -14,7 +14,12 @@
     />
     <h1 class="login-title">Login To Your Account</h1>
 
-    @if (errorMessage) {
+    @if (accountCreated) {
+    <div class="login-success" role="status">
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+      Account created. Log in with your new password.
+    </div>
+    } @if (errorMessage) {
     <div class="login-error" role="alert">{{ errorMessage }}</div>
     }
 

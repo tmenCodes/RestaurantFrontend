@@ -225,23 +225,6 @@ export class CheckoutComponent {
     if (!this.Token) {
       this.oppositetogglebutton = false;
     }
-
-    //load user  payment info
-    this.HttpService.GetUserPaymentInformation()
-      .pipe(
-        tap((value) => {
-          //   this.username = value.nameonCard;
-          this.InformationForm.patchValue({
-            NameonCard: value.nameonCard,
-            CreditCardNumber: value.creditCardNumber,
-            Expiration: value.expiration,
-            CVV: value.cvv,
-          }),
-            this.InformationForm.disable();
-        })
-        // takeUntilDestroyed()
-      )
-      .subscribe();
   }
 
   checkBaseValue(name: string): string {

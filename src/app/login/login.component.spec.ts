@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -89,6 +90,38 @@ describe('LoginComponent', () => {
       'Invalid email or password.'
     );
     expect(component.submitting).toBeFalse();
+  });
+
+  describe('after sign-up', () => {
+    const arriveWithState = (state: unknown): HTMLElement => {
+      spyOn(TestBed.inject(Location), 'getState').and.returnValue(state);
+      component.ngOnInit();
+      fixture.detectChanges();
+      return fixture.nativeElement;
+    };
+
+    it('shows the account created notice and pre-fills the email', () => {
+      const page = arriveWithState({ accountCreated: true, email: 'ada@example.com' });
+
+      expect(page.querySelector('.login-success')?.textContent).toContain('Account created.');
+      expect(component.email.value).toBe('ada@example.com');
+    });
+
+    it('shows no notice on a normal visit', () => {
+      const page = arriveWithState({ navigationId: 1 });
+
+      expect(page.querySelector('.login-success')).toBeNull();
+      expect(component.email.value).toBe('');
+    });
+
+    it('hides the notice once the visitor logs in', () => {
+      arriveWithState({ accountCreated: true, email: 'ada@example.com' });
+      failWith(401, 'Invalid email or password.');
+
+      const page = submit();
+
+      expect(page.querySelector('.login-success')).toBeNull();
+    });
   });
 
   it('shows the lockout message', () => {

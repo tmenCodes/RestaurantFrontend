@@ -7,6 +7,7 @@ import { Observable, filter, map, of, take } from 'rxjs';
 import { confirmPasswordValidator } from '../confirm-password.validator';
 import { HttpService } from '../http.service';
 import { checkEmailExistsValidator } from '../check-email-exists.validator';
+import { LOGIN_ROUTE, LoginNavigationState } from '../auth-navigation';
 
 /** Same rules as the API's ASP.NET Core Identity password policy. */
 export const PASSWORD_PATTERN =
@@ -145,7 +146,13 @@ export class SignupComponent {
   private createAccount(): void {
     const { confirmPassword, ...account } = this.signUpForm.getRawValue();
     this.http.createNewUser(account).subscribe({
-      next: () => this.router.navigate(['/login']),
+      next: () => {
+        const state: LoginNavigationState = {
+          accountCreated: true,
+          email: account.email,
+        };
+        this.router.navigate([LOGIN_ROUTE], { state });
+      },
       error: (error: HttpErrorResponse) => {
         this.errorMessage = signupErrorMessage(error);
         this.submitting = false;

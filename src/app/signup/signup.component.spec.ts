@@ -151,7 +151,9 @@ describe('SignupComponent', () => {
       settleDuplicateChecks();
 
       expect(httpService.createNewUser).toHaveBeenCalledOnceWith(account);
-      expect(router.navigate).toHaveBeenCalledWith(['/login']);
+      expect(router.navigate).toHaveBeenCalledWith(['/login'], {
+        state: { accountCreated: true, email: account.email },
+      });
     }));
 
     it('never sends the confirmation field', fakeAsync(() => {

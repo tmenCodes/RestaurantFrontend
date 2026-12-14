@@ -1,10 +1,12 @@
 import { Component } from '@angular/core';
+import { Location } from '@angular/common';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { filter } from 'rxjs';
 
 import { HttpService } from '../http.service';
+import { readLoginNavigationState } from '../auth-navigation';
 
 const UNREACHABLE_MESSAGE = "Can't reach the server. Please try again.";
 const FALLBACK_MESSAGE = 'Something went wrong. Please try again.';
@@ -48,8 +50,14 @@ export class LoginComponent {
 
   errorMessage: string | null = null;
   submitting = false;
+  /** True when the visitor arrived straight from creating an account. */
+  accountCreated = false;
 
-  constructor(private httpService: HttpService, private router: Router) {}
+  constructor(
+    private httpService: HttpService,
+    private router: Router,
+    private location: Location
+  ) {}
 
   get email() {
     return this.loginForm.controls.email;
@@ -60,10 +68,22 @@ export class LoginComponent {
   }
 
   ngOnInit() {
+    this.applyNavigationState();
     this.httpService
       .CheckIfUserLoggedIn()
       .pipe(filter((value) => value === true))
       .subscribe(() => this.router.navigate(['/userinfo']));
+  }
+
+  /** Shows the "account created" notice and pre-fills the email when coming from sign-up. */
+  private applyNavigationState(): void {
+    const { accountCreated, email } = readLoginNavigationState(
+      this.location.getState()
+    );
+    this.accountCreated = !!accountCreated;
+    if (accountCreated && email) {
+      this.email.setValue(email);
+    }
   }
 
   /** Logs in with the entered credentials, or reveals field errors when the form is incomplete. */
@@ -73,6 +93,7 @@ export class LoginComponent {
       return;
     }
     this.errorMessage = null;
+    this.accountCreated = false;
     this.submitting = true;
 
     this.httpService.Login(this.loginForm.getRawValue()).subscribe({
