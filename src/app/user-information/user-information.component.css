@@ -43,15 +43,9 @@
 /* ===== Grid ===== */
 .profile-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 28px;
   align-items: start;
-}
-
-@media (max-width: 768px) {
-  .profile-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* ===== Cards ===== */
@@ -69,151 +63,6 @@
   text-transform: uppercase;
   color: #1a1a1a;
   margin-bottom: 22px;
-}
-
-/* ===== Card Type Toggle ===== */
-.card-type-group {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-
-.card-type-option {
-  flex: 1;
-  cursor: pointer;
-}
-
-.card-type-option input[type="radio"] {
-  display: none;
-}
-
-.card-type-label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px;
-  border: 1.5px solid #e0e0e0;
-  border-radius: 10px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #555;
-  transition: all 0.18s;
-  user-select: none;
-}
-
-.card-type-option input[type="radio"]:checked + .card-type-label {
-  border-color: #1a1a1a;
-  background: #1a1a1a;
-  color: #fff;
-}
-
-.card-type-option:hover .card-type-label {
-  border-color: #999;
-}
-
-/* ===== Form Fields ===== */
-.fields-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.field-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.field-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
-.field-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: #999;
-}
-
-.field-input {
-  padding: 11px 14px;
-  border: 1.5px solid #e8e8e8;
-  border-radius: 10px;
-  font-size: 0.92rem;
-  color: #1a1a1a;
-  outline: none;
-  transition: border-color 0.2s;
-  background: #fff;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.field-input:focus {
-  border-color: #1a1a1a;
-}
-
-.field-input:disabled {
-  background: #f7f7f7;
-  color: #aaa;
-  cursor: not-allowed;
-}
-
-.field-error {
-  font-size: 0.75rem;
-  color: #e74c3c;
-}
-
-/* ===== Action Buttons ===== */
-.profile-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 28px;
-}
-
-.btn-profile-primary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex: 1;
-  padding: 13px 20px;
-  background: #1a1a1a;
-  color: #fff;
-  border: none;
-  border-radius: 12px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.15s;
-  letter-spacing: 0.3px;
-}
-
-.btn-profile-primary:hover {
-  background: #c89b3c;
-  transform: translateY(-1px);
-}
-
-.btn-profile-secondary {
-  flex: 1;
-  padding: 13px 20px;
-  background: transparent;
-  color: #1a1a1a;
-  border: 1.5px solid #1a1a1a;
-  border-radius: 12px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.18s;
-  letter-spacing: 0.3px;
-}
-
-.btn-profile-secondary:hover {
-  background: #1a1a1a;
-  color: #fff;
 }
 
 /* ===== Order History ===== */

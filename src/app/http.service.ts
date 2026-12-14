@@ -9,6 +9,32 @@ import { environment } from 'src/environments/environment';
 
 export const TOKEN_KEY = 'id_token';
 
+/** Body of `POST api/Registration/CreateUser`. */
+export interface NewAccount {
+  fullName: string;
+  userName: string;
+  email: string;
+  password: string;
+}
+
+/** Successful response of `POST api/Registration/CreateUser`. */
+export interface CreatedAccount {
+  message: string;
+  username: string;
+  email: string;
+}
+
+/** Body of `POST api/Contact/MakeReservation`. */
+export interface BookingRequest {
+  name: string;
+  email: string;
+  phone: string;
+  date: string;
+  time: string;
+  people: number;
+  message: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -54,64 +80,21 @@ export class HttpService {
     this.loginBehavoir.next(changeValue);
   }
 
-  private handleBackendDownError(error: HttpErrorResponse) {
-    if (error.status === 0) {
-      // A client-side or network error occurred. Handle it accordingly.
-      console.error('An error occurred:', error.error);
-    } else {
-      // The backend returned an unsuccessful response code.
-      // The response body may contain clues as to what went wrong.
-      console.error(
-        `Backend returned code ${error.status}, body was: `,
-        error.error
-      );
-    }
-    // Return an observable with a user-facing error message
-    //general error outside of status code
-    return throwError(
-      () => new Error('Something bad happened; please try again later.')
-    );
-  }
-
-  createNewUser(body: any) {
-    let url = this.url + '' + 'api/RegisterUser/CreateUser';
-    console.log(body);
-
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-    });
-
-    return this.Http.post<JSON>(url, body, {
-      headers,
+  /**
+   * Registers a new account. Errors are passed through as {@link HttpErrorResponse} so callers can show the
+   * API's message; the request is never retried because it creates data.
+   */
+  createNewUser(account: NewAccount) {
+    const url = this.url + 'api/Registration/CreateUser';
+    return this.Http.post<CreatedAccount>(url, account, {
       observe: 'response',
-    }).pipe(
-      tap((response) => console.log('CreateNewUser response:', response)),
-      retry(2),
-      catchError(this.handleBackendDownError)
-    );
-  }
-
-  GetCartItems() {
-    let urlconcat = this.url + '' + 'api/Order/PaymentInformation';
-    this.Http.get<any>(urlconcat).subscribe({
-      next: (data) => console.log('GET worked!'),
-      error: (data) => console.log(data),
-    });
-  }
-
-  InformationForm(body: any) {
-    let urlconcat = this.url + '' + 'api/Order/PaymentInformation';
-
-    return this.Http.post<any>(urlconcat, body).subscribe({
-      next: (data) => this.router.navigate(['complete']),
-      error: (error) => this.router.navigate(['errors']),
     });
   }
 
   //returns an obersvable???
   checkEmailExist(email: string) {
     let checkDuplicateEmailUrl =
-      this.url + '' + 'api/RegisterUser/CheckDuplicateEmail?email=' + email;
+      this.url + '' + 'api/Registration/CheckDuplicateEmail?email=' + email;
 
     //return obsevable boolean
     return this.Http.get<boolean>(checkDuplicateEmailUrl);
@@ -119,44 +102,12 @@ export class HttpService {
 
   CheckIfUserExists(username: string) {
     let urlconcant =
-      this.url + '' + 'api/RegisterUser/FindByUser?username=' + username;
+      this.url + '' + 'api/Registration/FindByUser?username=' + username;
     return this.Http.get<boolean>(urlconcant);
   }
 
-  AddUserInformation(body: any) {
-    let urlconcat =
-      this.url + '' + 'api/UserInformation/AddUserPaymentInformation';
-    console.log('from inside the obsevable');
-
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json', // Or 'text/plain' if sending plain text
-    });
-    console.log(body.value);
-
-    this.Http.post<any>(urlconcat, body.value, {
-      headers: headers,
-      withCredentials: true,
-    }).subscribe({
-      next: (data) => this.router.navigate(['saved']),
-      error: (error) => console.log(error),
-    });
-  }
-
-  EditUserInformation(email: string, InformationForm: any) {
-    let urlconcant =
-      this.url + '' + 'api/Auth/UpdateUserInformation?email=' + email;
-    console.log(urlconcant);
-    this.Http.put<any>(urlconcant, InformationForm.value).subscribe({
-      next: (data) => {
-        this.router.navigate(['saved']);
-        console.log(data);
-      },
-      error: (error) => console.log(error),
-    });
-  }
-
   Login(body: Object): Observable<any> {
-    let urlconcat = this.url + '' + 'api/RegisterUser/Login';
+    let urlconcat = this.url + '' + 'api/Login/Login';
 
     return this.Http.post<Observable<any>>(urlconcat, body, {
       observe: 'response',
@@ -165,7 +116,7 @@ export class HttpService {
   }
 
   ContactForm(body: any): void {
-    let urlconcat = this.url + '' + 'api/Order/ContactInformation';
+    let urlconcat = this.url + '' + 'api/Contact/SendInquiry';
     this.Http.post<any>(urlconcat, body).subscribe({
       //change this in the future
       next: (data) => this.router.navigate(['contactcomplete']),
@@ -176,19 +127,14 @@ export class HttpService {
     });
   }
 
-  BookReservation(body: any): void {
-    let urlconcat = this.url + '' + 'api/Misc/BookingInformation';
-    this.Http.post(urlconcat, body, { responseType: 'text' }).subscribe({
-      next: (data) => this.router.navigate(['bookingcomplete']),
-      error: (error) => {
-        console.log(error);
-        this.router.navigate(['errors']);
-      },
-    });
+  /** Sends a table reservation to `POST api/Contact/MakeReservation`. */
+  BookReservation(body: BookingRequest): Observable<string> {
+    const urlconcat = `${this.url}api/Contact/MakeReservation`;
+    return this.Http.post(urlconcat, body, { responseType: 'text' });
   }
 
   public CheckIfUserLoggedIn(): Observable<any> {
-    const urlconcat = `${this.url}api/RegisterUser/IsUserLoggedIn`;
+    const urlconcat = `${this.url}api/Login/IsUserLoggedIn`;
 
     return this.Http.get<any>(urlconcat, { withCredentials: true }).pipe(
       // map automatically wraps the returned value back into the main stream
@@ -202,49 +148,14 @@ export class HttpService {
     );
   }
 
-  public GetCurrentUser(): Observable<any> {
-    let urlconcat = this.url + '' + 'api/RegisterUser/GetTheCurrentUser';
-
-    return this.Http.get<any>(urlconcat, {
-      withCredentials: true,
-    });
-  }
-
   public SignOut() {
-    let urlconcat = this.url + '' + 'api/RegisterUser/SignOut';
+    let urlconcat = this.url + '' + 'api/Login/SignOut';
     const headers = new HttpHeaders({
       'Content-Type': 'application/json', // Or 'text/plain' if sending plain text
     });
     return this.Http.post(urlconcat, null, {
       headers: headers,
       responseType: 'text',
-      withCredentials: true,
-    });
-  }
-
-  public GetUserPaymentInformation(): Observable<any> {
-    let urlconcat =
-      this.url + '' + 'api/UserInformation/GetUserPaymentInformation';
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json', // Or 'text/plain' if sending plain text
-    });
-
-    return this.Http.get(urlconcat, {
-      headers: headers,
-      withCredentials: true,
-    });
-  }
-
-  public UpdateUserPaymentInformation(body: any) {
-    let urlconcat =
-      this.url + '' + 'api/UserInformation/UpdateUserPaymentInformation';
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      // Or 'text/plain' if sending plain text
-    });
-
-    return this.Http.put(urlconcat, body, {
-      headers: headers,
       withCredentials: true,
     });
   }
@@ -262,7 +173,7 @@ export class HttpService {
   }
 
   public GetMenuItems(): Observable<any> {
-    let urlconcat = this.url + '' + 'api/Order/GetMenuItems';
+    let urlconcat = this.url + '' + 'api/Menu/GetMenuItems';
     console.log(urlconcat);
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
@@ -275,22 +186,7 @@ export class HttpService {
   }
 
   public GetMenuItemOptions(): Observable<any> {
-    let urlconcat = this.url + '' + 'api/Order/GetMenuItemOptions';
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-    });
-
-    return this.Http.get(urlconcat, {
-      headers: headers,
-      withCredentials: true,
-    });
-  }
-
-  public GetImageUrlPath(): Observable<any> {
-    //let urlconcat = this.url + '' + 'api/Order/GetImageUrlPath';
-    // let urlconcat = this.url + '' + 'api/Order/ImagePath?menuItemName=' + path;
-    let urlconcat = this.url + '' + 'api/Order/ImagePath';
-
+    let urlconcat = this.url + '' + 'api/Menu/GetMenuItemOptions';
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
     });
